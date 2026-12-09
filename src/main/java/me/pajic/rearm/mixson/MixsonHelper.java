@@ -10,6 +10,7 @@ import net.ramixin.mixson.enums.Lifetime;
 import net.ramixin.mixson.util.Index;
 import net.ramixin.mixson.util.functions.Event;
 
+import java.awt.image.BufferedImage;
 import java.util.function.Predicate;
 
 public class MixsonHelper {
@@ -47,4 +48,16 @@ public class MixsonHelper {
                 event
         );
     }
+
+	public static void registerSingleTexture(String eventName, Index target, Event<BufferedImage> event) {
+		Mixson.registerEvent(
+				MixsonCodecs.PNG,
+				Mixson.DEFAULT_PRIORITY,
+				Lifetime.PERSISTENT,
+				ERROR_POLICY,
+				eventName,
+				index -> index.idEquals(target),
+				event
+		);
+	}
 }

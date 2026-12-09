@@ -1,6 +1,8 @@
 package me.pajic.rearm.mixin.fix;
 
-import me.pajic.rearm.ReArm;
+//? <26.4-pre-1 {
+
+/*import me.pajic.rearm.ReArm;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,3 +23,4 @@ public class EnderDragonMixin {
 		return ReArm.CONFIG.bugFixes.enderDragonVelocityFix.get() ? y * 10 : y;
 	}
 }
+*///?}

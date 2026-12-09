@@ -1,8 +1,8 @@
 package me.pajic.rearm.interpolation;
 
-//? >=26.3 {
+//? >=26.3 <26.4-pre-1 {
 
-import me.pajic.rearm.extension.SteppedPathExtension;
+/*import me.pajic.rearm.extension.SteppedPathExtension;
 import net.minecraft.core.PositionAndRotation;
 import net.minecraft.util.ArrayListDeque;
 import net.minecraft.util.Mth;
@@ -194,4 +194,4 @@ public class BackportedSteppedInterpolationHandler extends AbstractInterpolation
 		}
 	}
 }
-//?}
+*///?}

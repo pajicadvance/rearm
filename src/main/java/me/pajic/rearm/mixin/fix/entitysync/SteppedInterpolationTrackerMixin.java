@@ -1,8 +1,8 @@
 package me.pajic.rearm.mixin.fix.entitysync;
 
-//? >=26.3 {
+//? >=26.3 <26.4-pre-1 {
 
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+/*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import me.pajic.rearm.ReArm;
 import me.pajic.rearm.extension.SteppedPathExtension;
 import net.minecraft.world.entity.Entity;
@@ -26,4 +26,4 @@ public class SteppedInterpolationTrackerMixin {
 		return original;
 	}
 }
-//?}
+*///?}

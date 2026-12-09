@@ -1,8 +1,8 @@
 package me.pajic.rearm.mixin.fix.entitysync;
 
-//? >=26.3 {
+//? >=26.3 <26.4-pre-1 {
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import me.pajic.rearm.extension.SteppedPathExtension;
 import net.minecraft.network.FriendlyByteBuf;
@@ -44,4 +44,4 @@ public class ClientboundMoveEntityPacketMixin {
 		original.call(output, delta);
 	}
 }
-//?}
+*///?}

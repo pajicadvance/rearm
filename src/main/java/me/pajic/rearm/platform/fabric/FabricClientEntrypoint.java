@@ -26,6 +26,14 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 //~ if <26.1 'ThrownAxeRenderer' -> 'LegacyThrownAxeRenderer'
 import me.pajic.rearm.renderer.ThrownAxeRenderer;
 
+//? >=26.4-pre-1 {
+import me.pajic.rearm.projectile.ThrownAxe;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+//?}
+
 @Entrypoint("client")
 public class FabricClientEntrypoint implements ClientModInitializer {
 
@@ -38,12 +46,18 @@ public class FabricClientEntrypoint implements ClientModInitializer {
         //~ if <26.1 'KeyMappingHelper.registerKeyMapping' -> 'KeyBindingHelper.registerKeyBinding'
         KeyMappingHelper.registerKeyMapping(ReArmKeybinds.ACTION_KEY);
         ClientTickEvents.END_CLIENT_TICK.register(ReArmKeybinds::onClientTick);
-        //~ if <26.1 'ThrownAxeRenderer' -> 'LegacyThrownAxeRenderer'
+        //? >=26.4-pre-1 {
+        EntityRendererProvider<ThrownAxe> axeRenderer = ThrownAxeRenderer::new;
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(CripplingThrowAbility.AXE), axeRenderer);
+        //?} else {
+        /*//~ if <26.1 'ThrownAxeRenderer' -> 'LegacyThrownAxeRenderer'
         //~ if <26.1 'EntityRenderers' -> 'EntityRendererRegistry'
         EntityRenderers.register(CripplingThrowAbility.AXE, ThrownAxeRenderer::new);
+        *///?}
         //? >=26.1 {
         ItemUseProgressBars.BARS.forEach(bar ->
-                HudElementRegistry.attachElementAfter(VanillaHudElements.INFO_BAR, bar.getId(), (graphics, dt) -> bar.extractBackground(graphics))
+                //~ if >=26.4-pre-1 '(graphics, dt) ->' -> 'graphics ->'
+                HudElementRegistry.attachElementAfter(VanillaHudElements.INFO_BAR, bar.getId(), graphics -> bar.extractBackground(graphics))
         );
         //?}
     }

@@ -8,6 +8,7 @@ import me.pajic.rearm.util.CompatFlags;
 import net.minecraft.client.Minecraft;
 import net.ramixin.mixson.util.Index;
 
+import java.awt.image.BufferedImage;
 import java.util.List;
 
 //? <26.1 {
@@ -16,6 +17,11 @@ import com.google.gson.JsonParser;
 *///?}
 
 public class AssetPatches {
+
+	private static final int CHARGE_BAR_WIDTH = 182;
+	private static final int PERFECT_SHOT_START = 161;
+	private static final int PERFECT_SHOT_END = 181;
+	private static final int SEGMENT_PERIOD = 20;
 
     //? <26.1 {
     /*private static final JsonElement netheriteBowOverride = JsonParser.parseString("""
@@ -190,5 +196,65 @@ public class AssetPatches {
                 context -> context.getFile().getAsJsonObject().addProperty("parent", "builtin/entity")
         );
         *///?}
+
+        // Sprites
+		MixsonHelper.registerSingleTexture(
+				"Generate bow charge bar sprites",
+				new Index("minecraft:textures/gui/sprites/hud/jump_bar_progress"),
+				context -> {
+					BufferedImage original = context.getFile();
+					context.createResource(
+                            new Index("rearm:textures/gui/sprites/hud/bow_charge_bar_progress"),
+                            createNormalChargeBar(original)
+                    );
+					context.createResource(
+                            new Index("rearm:textures/gui/sprites/hud/bow_charge_bar_perfect_shot"),
+                            createPerfectShotChargeBar(original)
+                    );
+				}
+		);
+	}
+
+	private static BufferedImage createNormalChargeBar(BufferedImage original) {
+		BufferedImage patched = copy(original);
+		if (original.getWidth() % CHARGE_BAR_WIDTH != 0) return patched;
+		int scale = original.getWidth() / CHARGE_BAR_WIDTH;
+		for (int x = PERFECT_SHOT_START * scale; x < PERFECT_SHOT_END * scale; x++) {
+			copyColumn(original, x - SEGMENT_PERIOD * scale, patched, x);
+		}
+		return patched;
+	}
+
+	private static BufferedImage createPerfectShotChargeBar(BufferedImage original) {
+		BufferedImage patched = copy(original);
+		if (original.getWidth() % CHARGE_BAR_WIDTH != 0) return patched;
+		int scale = original.getWidth() / CHARGE_BAR_WIDTH;
+		int start = PERFECT_SHOT_START * scale;
+		int period = SEGMENT_PERIOD * scale;
+		for (int x = scale; x < PERFECT_SHOT_END * scale; x++) {
+			copyColumn(original, start + Math.floorMod(x - start, period), patched, x);
+		}
+		return patched;
+	}
+
+	private static BufferedImage copy(BufferedImage original) {
+		BufferedImage copy = new BufferedImage(original.getWidth(), original.getHeight(), BufferedImage.TYPE_INT_ARGB);
+		copy.setRGB(
+                0, 0,
+                original.getWidth(), original.getHeight(),
+                original.getRGB(
+                        0, 0,
+                        original.getWidth(), original.getHeight(),
+                        null, 0, original.getWidth()
+                ),
+                0, original.getWidth()
+        );
+		return copy;
+	}
+
+	private static void copyColumn(BufferedImage source, int sourceX, BufferedImage target, int targetX) {
+		for (int y = 0; y < source.getHeight(); y++) {
+			target.setRGB(targetX, y, source.getRGB(sourceX, y));
+		}
 	}
 }

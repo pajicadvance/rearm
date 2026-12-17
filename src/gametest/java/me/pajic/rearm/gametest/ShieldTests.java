@@ -5,6 +5,7 @@ import me.pajic.rearm.ability.BashAbility;
 import me.pajic.rearm.enchantment.ReArmEnchantments;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
@@ -54,8 +55,8 @@ public class ShieldTests {
 		ServerPlayer huskTarget = TestUtil.player(helper, 5.5, 1, 1.5, 0.0F);
 		ItemStack creeperShield = new ItemStack(Items.SHIELD);
 		ItemStack huskShield = new ItemStack(Items.SHIELD);
-		TestUtil.block(creeperTarget, creeperShield);
-		TestUtil.block(huskTarget, huskShield);
+		TestUtil.blockWithoutParry(creeperTarget, creeperShield);
+		TestUtil.blockWithoutParry(huskTarget, huskShield);
 		Mob creeper = helper.spawnWithNoFreeWill(CREEPER, new Vec3(1.5, 1, 3.5));
 		Mob husk = helper.spawnWithNoFreeWill(HUSK, new Vec3(5.5, 1, 3.5));
 		helper.getLevel().explode(creeper, creeper.getX(), creeper.getY(), creeper.getZ(), 2.0F, Level.ExplosionInteraction.NONE);
@@ -68,6 +69,46 @@ public class ShieldTests {
 		helper.assertTrue(!TestUtil.isOnCooldown(huskTarget, huskShield), "Explosions from other mobs shouldn't disable shields");
 		TestUtil.removePlayer(helper, creeperTarget);
 		TestUtil.removePlayer(helper, huskTarget);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void parryingShortensShieldDisabling(GameTestHelper helper) {
+		TestUtil.floor(helper);
+		ServerPlayer axeParrier = TestUtil.player(helper, 1.5, 1, 1.5, 0.0F);
+		ServerPlayer axeBlocker = TestUtil.player(helper, 3.5, 1, 1.5, 0.0F);
+		ItemStack axeParrierShield = new ItemStack(Items.SHIELD);
+		ItemStack axeBlockerShield = new ItemStack(Items.SHIELD);
+		TestUtil.block(axeParrier, axeParrierShield);
+		TestUtil.blockWithoutParry(axeBlocker, axeBlockerShield);
+		Mob parriedVindicator = helper.spawnWithNoFreeWill(VINDICATOR, new Vec3(1.5, 1, 2.6));
+		Mob blockedVindicator = helper.spawnWithNoFreeWill(VINDICATOR, new Vec3(3.5, 1, 2.6));
+		parriedVindicator.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
+		blockedVindicator.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
+		TestUtil.doHurtTarget(helper, parriedVindicator, axeParrier);
+		TestUtil.doHurtTarget(helper, blockedVindicator, axeBlocker);
+		helper.assertTrue(axeParrier.getHealth() == axeParrier.getMaxHealth(), "The parried axe attack should be blocked");
+		helper.assertTrue(axeBlocker.getHealth() == axeBlocker.getMaxHealth(), "The axe attack should be blocked");
+		TestUtil.assertCooldownTicks(helper, axeParrier, axeParrierShield, Math.round(ReArm.CONFIG.shield.parryShieldDisableTime.get() * 20), "Shield parrying an axe attack");
+		helper.assertTrue(TestUtil.isOnCooldown(axeBlocker, axeBlockerShield), "Blocking an axe attack without parrying should disable the shield");
+		for (int i = 0; i < Math.round(ReArm.CONFIG.shield.parryShieldDisableTime.get() * 20) + 2; i++) axeBlocker.getCooldowns().tick();
+		helper.assertTrue(TestUtil.isOnCooldown(axeBlocker, axeBlockerShield), "An unparried axe attack should disable the shield for longer");
+		TestUtil.removePlayer(helper, axeParrier);
+		TestUtil.removePlayer(helper, axeBlocker);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void parryingShortensExplosionShieldDisabling(GameTestHelper helper) {
+		TestUtil.floor(helper);
+		ServerPlayer player = TestUtil.player(helper, 1.5, 1, 1.5, 0.0F);
+		ItemStack shield = new ItemStack(Items.SHIELD);
+		TestUtil.block(player, shield);
+		Mob creeper = helper.spawnWithNoFreeWill(CREEPER, new Vec3(1.5, 1, 3.5));
+		helper.getLevel().explode(creeper, creeper.getX(), creeper.getY(), creeper.getZ(), 2.0F, Level.ExplosionInteraction.NONE);
+		helper.assertTrue(player.getHealth() == player.getMaxHealth(), "The parried creeper explosion should be blocked");
+		TestUtil.assertCooldownTicks(helper, player, shield, Math.round(ReArm.CONFIG.shield.parryShieldDisableTime.get() * 20), "Shield parrying a creeper explosion");
+		TestUtil.removePlayer(helper, player);
 		helper.succeed();
 	}
 

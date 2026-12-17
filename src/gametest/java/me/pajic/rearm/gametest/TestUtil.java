@@ -1,5 +1,6 @@
 package me.pajic.rearm.gametest;
 
+import me.pajic.rearm.ReArm;
 import me.pajic.rearm.gametest.mixin.LivingEntityAccessor;
 //? >=26.1
 import me.pajic.rearm.gametest.mixin.ServerGamePacketListenerImplInvoker;
@@ -115,6 +116,16 @@ public final class TestUtil {
 	public static void block(Player player, ItemStack shield) {
 		player.setItemInHand(InteractionHand.OFF_HAND, shield);
 		player.startUsingItem(InteractionHand.OFF_HAND);
+	}
+
+	public static void blockWithoutParry(Player player, ItemStack shield) {
+		boolean parry = ReArm.CONFIG.shield.enableParry.get();
+		ReArm.CONFIG.shield.enableParry.validateAndSet(false);
+		try {
+			block(player, shield);
+		} finally {
+			ReArm.CONFIG.shield.enableParry.validateAndSet(parry);
+		}
 	}
 
 	public static boolean hurt(GameTestHelper helper, Entity entity, DamageSource source, float amount) {

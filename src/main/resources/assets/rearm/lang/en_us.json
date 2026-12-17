@@ -147,6 +147,8 @@
   "rearm.config.shield.parryTimeframe": "Parry timeframe (ticks)",
   "rearm.config.shield.parryKnockback": "Parry knockback",
   "rearm.config.shield.parryKnockback.desc": "Additional knockback dealt to the attacker when parrying a melee attack.",
+  "rearm.config.shield.parryShieldDisableTime": "Parried shield disable time (seconds)",
+  "rearm.config.shield.parryShieldDisableTime.desc": "How long the shield is disabled when parrying an attack that would disable it, like an axe hit or a creeper explosion. Never longer than the attack's own disable time. 0 keeps the shield up.",
   "rearm.config.shield.shieldNetheriteVariant": "Enable Netherite Shield",
   "rearm.config.shield.enchantableVanillaShield": "Enchantable vanilla shield",
   "rearm.config.protection.meleeProtection": "Melee Protection",

@@ -101,7 +101,7 @@ public class MobTweaks {
 				mob.getSensing().hasLineOfSight(target);
 	}
 
-	private static void startRecoveryIfHeavy(Mob mob) {
+	public static void startRecoveryIfHeavy(Mob mob) {
 		if (isHeavyHitter(mob)) {
 			((MobExtension) mob).rearm$startRecovery(Math.round(ReArm.CONFIG.mobs.heavyHitterRecoveryTime.get() * 20));
 		}

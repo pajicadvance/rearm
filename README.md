@@ -49,7 +49,7 @@ The axe is meant for **very high single target damage**. With a fully enchanted 
 
 ### Shield
 
-- New **Parry** mechanic - Raising the shield to block a projectile shortly before it lands parries it and sends it flying towards the shooter. Parrying a melee attack slightly knocks back the attacker.
+- New **Parry** mechanic - Raising the shield to block a projectile shortly before it lands parries it and sends it flying towards the shooter. Parrying a melee attack slightly knocks back the attacker. Parrying an attack that would disable the shield, like an axe hit or a creeper explosion, only disables it for 1 second.
 - New **Bash** enchantment - Allows performing a shield bash by pressing the action key while blocking with a shield, knocking enemies away and dealing minor damage. The intensity of the knockback and damage dealt scales with enchantment level (max 3). The shield takes durability damage based on how many targets were hit, is disabled for 3 seconds, and the ability is put on an 8-second cooldown.
 - **Netherite Shield** - Shields can now be upgraded to a netherite shield in the same way you upgrade tools and armor to netherite, which gives it fire resistance, significantly increased durability, and a new look.
 - Netherite shields can be trimmed with armor trims in the smithing table. If the shield has both a banner and a trim, the trim is layered on top of the banner.

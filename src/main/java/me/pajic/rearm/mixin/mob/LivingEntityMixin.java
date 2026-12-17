@@ -9,6 +9,7 @@ import me.pajic.rearm.mob.AttributeOverrides;
 import me.pajic.rearm.mob.MobTweaks;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -78,5 +79,14 @@ public class LivingEntityMixin implements AttributeOverrideHolder {
 		} else {
 			original.call(id);
 		}
+	}
+
+	@Inject(
+			//~ if <26.1 'blockedByItem' -> 'blockedByShield'
+			method = "blockedByItem",
+			at = @At("HEAD")
+	)
+	private void startHeavyHitterRecoveryOnBlock(CallbackInfo ci) {
+		if ((Object) this instanceof Mob mob) MobTweaks.startRecoveryIfHeavy(mob);
 	}
 }

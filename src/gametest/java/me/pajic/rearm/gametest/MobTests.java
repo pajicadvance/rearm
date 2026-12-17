@@ -128,6 +128,19 @@ public class MobTests {
 	}
 
 	@GameTest
+	public void heavyHittersRecoverAfterBlockedAttacks(GameTestHelper helper) {
+		TestUtil.floor(helper);
+		ServerPlayer player = TestUtil.player(helper, 1.5, 1, 1.5, 0.0F);
+		TestUtil.block(player, new ItemStack(Items.SHIELD));
+		Mob vindicator = helper.spawnWithNoFreeWill(VINDICATOR, new Vec3(1.5, 1, 2.6));
+		TestUtil.doHurtTarget(helper, vindicator, player);
+		helper.assertTrue(player.getHealth() == player.getMaxHealth(), "The attack should be blocked");
+		helper.assertTrue(((MobExtension) vindicator).rearm$isAttackLocked(), "Heavy hitters should recover after a blocked attack");
+		TestUtil.removePlayer(helper, player);
+		helper.succeed();
+	}
+
+	@GameTest
 	public void heavyHittersKeepTheirTargetWhileRecovering(GameTestHelper helper) {
 		TestUtil.floor(helper);
 		PathfinderMob vindicator = (PathfinderMob) helper.spawnWithNoFreeWill(VINDICATOR, new Vec3(1.5, 1, 1.5));

@@ -17,8 +17,13 @@ import net.minecraft.server.level.ServerLevel;
 public class MeleeAttackMixin {
 
 	@WrapOperation(
-			//~ if <26.1 'lambda$create$3' -> 'method_46990'
+			//? >=26.1 {
 			method = "lambda$create$3",
+			//?} elif fabric {
+			/*method = "method_46990",
+			*///?} else {
+			/*method = "lambda$create$0",
+			*///?}
 			at = @At(
 					value = "INVOKE",
 					//? >=26.1 {

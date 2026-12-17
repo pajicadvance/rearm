@@ -208,6 +208,7 @@ public class ModConfig extends Config {
         public ValidatedBoolean enableParry = new ValidatedBoolean();
         public ValidatedInt parryTimeframe = new ValidatedInt(5, 20, 1);
         public ValidatedDouble parryKnockback = ConfigUtil.steppedDouble(0.5, 5.0, 0.0, 0.25, "0.##");
+        public ValidatedFloat parryShieldDisableTime = ConfigUtil.steppedFloat(1.0F, 5.0F, 0.0F, 0.05F, "0.##");
         @RequiresAction(action = Action.RESTART) public ValidatedBoolean shieldNetheriteVariant = new ValidatedBoolean();
 		@RequiresAction(action = Action.RESTART) public ValidatedBoolean enchantableVanillaShield = new ValidatedBoolean();
     }

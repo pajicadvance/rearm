@@ -3,11 +3,13 @@ package me.pajic.rearm.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import me.pajic.rearm.ReArm;
 import me.pajic.rearm.ability.CriticalCounterAbility;
+import me.pajic.rearm.extension.ParryingEntity;
 import me.pajic.rearm.util.ModTags;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
@@ -245,10 +247,44 @@ public abstract class PlayerMixin extends LivingEntity {
 	)
 	private void disableShieldOnExplosion(CallbackInfo ci, @Local(argsOnly = true) LivingEntity attacker) {
 		if (!ReArm.CONFIG.mobs.explosionsDisableShields.get() || !ModTags.is(attacker, ModTags.SHIELD_DISABLING_EXPLOSION_SOURCES)) return;
+		rearm$disableShield(rearm$parriedDisableTime(ReArm.CONFIG.mobs.explosionShieldDisableTime.get()));
+	}
+
+	//? >=26.1 {
+	@ModifyExpressionValue(
+			method = "blockUsingItem",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/world/entity/LivingEntity;getSecondsToDisableBlocking()F"
+			)
+	)
+	private float shortenParriedShieldDisable(float original) {
+		return rearm$parriedDisableTime(original);
+	}
+	//?} else {
+	/*@WrapOperation(
+			method = "blockUsingShield",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/world/entity/player/Player;disableShield()V"
+			)
+	)
+	private void shortenParriedShieldDisable(Player instance, Operation<Void> original) {
+		if (((ParryingEntity) this).rearm$isParrying()) rearm$disableShield(rearm$parriedDisableTime(5.0F));
+		else original.call(instance);
+	}
+	*///?}
+
+	@Unique
+	private float rearm$parriedDisableTime(float seconds) {
+		return ((ParryingEntity) this).rearm$isParrying() ? Math.min(seconds, ReArm.CONFIG.shield.parryShieldDisableTime.get()) : seconds;
+	}
+
+	@Unique
+	private void rearm$disableShield(float seconds) {
 		Player self = (Player) (Object) this;
 		ItemStack stack = self.getUseItem();
-		if (stack.isEmpty()) return;
-		float seconds = ReArm.CONFIG.mobs.explosionShieldDisableTime.get();
+		if (seconds <= 0.0F || stack.isEmpty()) return;
 		//? >=26.1 {
 		BlocksAttacks blocksAttacks = stack.get(DataComponents.BLOCKS_ATTACKS);
 		if (blocksAttacks != null && self.level() instanceof ServerLevel level) blocksAttacks.disable(level, self, seconds, stack);

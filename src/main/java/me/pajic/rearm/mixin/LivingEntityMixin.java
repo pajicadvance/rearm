@@ -3,6 +3,7 @@ package me.pajic.rearm.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import me.pajic.rearm.ReArm;
+import me.pajic.rearm.extension.ParryingEntity;
 import me.pajic.rearm.util.ModTags;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -35,7 +36,7 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 //?}
 
 @Mixin(LivingEntity.class)
-public abstract class LivingEntityMixin extends Entity {
+public abstract class LivingEntityMixin extends Entity implements ParryingEntity {
 
     public LivingEntityMixin(EntityType<?> entityType, Level level) {
         super(entityType, level);
@@ -113,8 +114,8 @@ public abstract class LivingEntityMixin extends Entity {
         }
     }
 
-    @Unique
-    private boolean rearm$isParrying() {
+    @Override
+    public boolean rearm$isParrying() {
         return rearm$self instanceof Player && rearm$parryTimer > 0;
     }
 

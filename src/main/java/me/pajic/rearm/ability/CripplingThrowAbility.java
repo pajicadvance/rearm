@@ -1,6 +1,7 @@
 package me.pajic.rearm.ability;
 
 import me.pajic.rearm.ReArm;
+import net.minecraft.tags.ItemTags;
 import me.pajic.rearm.enchantment.ReArmEnchantments;
 import me.pajic.rearm.projectile.ThrownAxe;
 import net.minecraft.core.registries.Registries;
@@ -54,6 +55,10 @@ public class CripplingThrowAbility {
 			.build(ResourceKey.create(Registries.ENTITY_TYPE, ReArm.id("axe")));
 
     public static final Set<UUID> recallSignals = new HashSet<>();
+
+    public static boolean isThrowableAxe(ItemStack stack) {
+        return ReArm.CONFIG.axe.cripplingThrow.get() && stack.is(ItemTags.AXES);
+    }
 
     //~ if <26.1 'InteractionResult' -> 'InteractionResultHolder<ItemStack>'
     public static InteractionResult useAxe(Level level, Player player, InteractionHand usedHand, ItemStack stack) {

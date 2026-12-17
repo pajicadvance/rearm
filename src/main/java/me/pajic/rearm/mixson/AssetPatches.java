@@ -3,9 +3,8 @@ package me.pajic.rearm.mixson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
-import me.pajic.rearm.ReArm;
-import me.pajic.rearm.util.CompatFlags;
-import net.minecraft.client.Minecraft;
+//? <26.3
+//import me.pajic.rearm.renderer.ShieldTrims;
 import net.ramixin.mixson.util.Index;
 
 import java.awt.image.BufferedImage;
@@ -117,58 +116,6 @@ public class AssetPatches {
 				}
 		);
 
-		// Language files
-		MixsonHelper.registerMultiJson(
-				"Apply enchantment name overrides",
-				index -> index.id().toString().startsWith("minecraft:lang/"),
-				context -> {
-					if (context.getIndex().id().getPath().contains(Minecraft.getInstance().getLanguageManager().getSelected())) {
-						if (ReArm.CONFIG.protection.elementalProtection.get()) {
-							context.getFile().getAsJsonObject().remove("enchantment.minecraft.fire_protection");
-						}
-						if (ReArm.CONFIG.protection.meleeProtection.get()) {
-							context.getFile().getAsJsonObject().remove("enchantment.minecraft.protection");
-						}
-					}
-				}
-		);
-		if (CompatFlags.ENCHDESC_MOD_LOADED) {
-			CompatFlags.ENCHANTMENT_DESCRIPTION_MODS.forEach((mod, suffix) -> MixsonHelper.registerMultiJson(
-					"Apply enchantment description overrides for " + mod,
-					index -> index.id().toString().startsWith(mod.replace('-', '_') + ":lang/"),
-					context -> {
-						if (context.getIndex().id().getPath().contains(Minecraft.getInstance().getLanguageManager().getSelected())) {
-							try {
-								if (ReArm.CONFIG.bow.improvedMultishot.get()) {
-									context.getFile().getAsJsonObject().remove("enchantment.minecraft.multishot." + suffix);
-								}
-								if (ReArm.CONFIG.crossbow.improvedPiercing.get()) {
-									context.getFile().getAsJsonObject().remove("enchantment.minecraft.piercing." + suffix);
-								}
-								if (ReArm.CONFIG.sword.improvedSweepingEdge.get()) {
-									context.getFile().getAsJsonObject().remove("enchantment.minecraft.sweeping_edge." + suffix);
-								}
-								if (ReArm.CONFIG.protection.elementalProtection.get()) {
-									context.getFile().getAsJsonObject().remove("enchantment.minecraft.fire_protection." + suffix);
-								}
-								if (ReArm.CONFIG.protection.meleeProtection.get()) {
-									context.getFile().getAsJsonObject().remove("enchantment.minecraft.protection." + suffix);
-								}
-								if (ReArm.CONFIG.tweaks.infinityFix.get()) {
-									context.getFile().getAsJsonObject().remove("enchantment.minecraft.infinity." + suffix);
-								}
-								if (ReArm.CONFIG.crossbow.acceptPower.get()) {
-									context.getFile().getAsJsonObject().remove("enchantment.minecraft.power." + suffix);
-								}
-								if (context.getFile().getAsJsonObject().has("enchdesc.activate.message")) {
-									context.getFile().getAsJsonObject().remove("enchdesc.activate.message");
-								}
-							} catch (NullPointerException ignored) {}
-						}
-					}
-			));
-		}
-
         // Item models
         //? <26.1 {
         /*MixsonHelper.registerSingleJson(
@@ -194,6 +141,14 @@ public class AssetPatches {
                 "Patch netherite shield blocking model for pre 26.1",
                 new Index("rearm:models/item/netherite_shield_blocking"),
                 context -> context.getFile().getAsJsonObject().addProperty("parent", "builtin/entity")
+        );
+        *///?}
+
+        //? <26.3 {
+        /*MixsonHelper.registerSingleJson(
+                "Add netherite shield trim sprites",
+                new Index("rearm:atlases/netherite_shield_patterns"),
+                context -> context.getFile().getAsJsonObject().getAsJsonArray("sources").add(ShieldTrims.atlasSource())
         );
         *///?}
 

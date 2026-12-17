@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "me.pajic.rearm.gametest.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "GuardianInvoker",
+    "LivingEntityAccessor",
+    "MobAccessor",
+    "ServerGamePacketListenerImplInvoker",
+    "ServerPlayerAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "entities": "minecraft:cave_spider",
+  "attributes": {
+    "minecraft:step_height": 1.0,
+    "minecraft:safe_fall_distance": 6.0
+  }
+}

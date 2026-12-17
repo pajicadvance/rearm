@@ -10,6 +10,7 @@ import me.pajic.rearm.ability.QuickstepAbility;
 import me.pajic.rearm.datapack.ModDatapacks;
 import me.pajic.rearm.effect.ReArmEffects;
 import me.pajic.rearm.item.ReArmItems;
+import me.pajic.rearm.mob.AttributeOverrides;
 import me.pajic.rearm.predicate.EntityInWaterOrRainPredicate;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -20,6 +21,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Items;
 
@@ -30,11 +32,15 @@ import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.enchantment.Enchantable;
 import net.minecraft.world.item.ShieldItem;
 //?} else {
 /*import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ResourceManager;
 *///?}
 
 @Entrypoint("main")
@@ -45,16 +51,34 @@ public class FabricEntrypoint implements ModInitializer {
         ReArm.onInitialize();
         ReArmItems.init();
         ReArmEffects.init();
-        FabricLoader.getInstance().getModContainer(ReArm.MOD_ID).ifPresent(container ->
-                //~ if <26.1 'ResourceLoader.registerBuiltinPack' -> 'ResourceManagerHelper.registerBuiltinResourcePack'
-                ModDatapacks.getPacks().forEach(s -> ResourceLoader.registerBuiltinPack(
-                        ReArm.id(s),
-                        container,
-                        Component.translatable("rearm.pack." + s),
-                        //~ if <26.1 'PackActivationType' -> 'ResourcePackActivationType'
-                        PackActivationType.ALWAYS_ENABLED
-                ))
+        FabricLoader.getInstance().getModContainer(ReArm.MOD_ID).ifPresent(container -> {
+            //~ if <26.1 'ResourceLoader.registerBuiltinPack' -> 'ResourceManagerHelper.registerBuiltinResourcePack'
+            ModDatapacks.getPacks().forEach(s -> ResourceLoader.registerBuiltinPack(
+                    ReArm.id(s),
+                    container,
+                    Component.translatable("rearm.pack." + s),
+                    //~ if <26.1 'PackActivationType' -> 'ResourcePackActivationType'
+                    PackActivationType.ALWAYS_ENABLED
+            ));
+        });
+        //? >=26.1 {
+        ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(
+                AttributeOverrides.RELOAD_LISTENER_ID,
+                (ResourceManagerReloadListener) AttributeOverrides::reload
         );
+        //?} else {
+        /*ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
+            @Override
+            public Identifier getFabricId() {
+                return AttributeOverrides.RELOAD_LISTENER_ID;
+            }
+
+            @Override
+            public void onResourceManagerReload(ResourceManager resourceManager) {
+                AttributeOverrides.reload(resourceManager);
+            }
+        });
+        *///?}
         Registry.register(
                 BuiltInRegistries.ITEM,
                 ReArm.id("netherite_bow"),
@@ -81,6 +105,7 @@ public class FabricEntrypoint implements ModInitializer {
         PayloadTypeRegistry.serverboundPlay().register(QuickstepAbility.C2SQuickstepSignal.TYPE, QuickstepAbility.C2SQuickstepSignal.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(BashAbility.C2SBashSignal.TYPE, BashAbility.C2SBashSignal.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(CripplingThrowAbility.C2SUpdatePlayerRecallCondition.TYPE, CripplingThrowAbility.C2SUpdatePlayerRecallCondition.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(BashAbility.S2CBashCooldown.TYPE, BashAbility.S2CBashCooldown.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(
                 QuickstepAbility.C2SQuickstepSignal.TYPE,
                 (payload, context) -> QuickstepAbility.handleQuickstep(context.player())

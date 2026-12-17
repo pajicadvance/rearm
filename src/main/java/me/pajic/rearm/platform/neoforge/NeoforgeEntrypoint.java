@@ -9,6 +9,7 @@ import me.pajic.rearm.ability.QuickstepAbility;
 import me.pajic.rearm.datapack.ModDatapacks;
 import me.pajic.rearm.effect.ReArmEffects;
 import me.pajic.rearm.item.ReArmItems;
+import me.pajic.rearm.mob.AttributeOverrides;
 import me.pajic.rearm.predicate.EntityInWaterOrRainPredicate;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -16,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Items;
@@ -35,6 +37,9 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.enchantment.Enchantable;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+^///?} else {
+/^import net.neoforged.neoforge.event.AddReloadListenerEvent;
 ^///?}
 
 @Mod(ReArm.MOD_ID)
@@ -58,6 +63,18 @@ public class NeoforgeEntrypoint {
         ));
     }
 
+    //? >=26.1 {
+    /^@SubscribeEvent
+    private static void addReloadListeners(AddServerReloadListenersEvent event) {
+        event.addListener(AttributeOverrides.RELOAD_LISTENER_ID, (ResourceManagerReloadListener) AttributeOverrides::reload);
+    }
+    ^///?} else {
+    /^@SubscribeEvent
+    private static void addReloadListeners(AddReloadListenerEvent event) {
+        event.addListener((ResourceManagerReloadListener) AttributeOverrides::reload);
+    }
+    ^///?}
+
     @SubscribeEvent
     private static void initNetworkEvents(RegisterPayloadHandlersEvent event) {
         final PayloadRegistrar registrar = event.registrar("2");
@@ -78,6 +95,11 @@ public class NeoforgeEntrypoint {
                 BashAbility.C2SBashSignal.CODEC,
                 (payload, context) ->
                         BashAbility.handleBash( (ServerPlayer) context.player())
+        );
+        registrar.playToClient(
+                BashAbility.S2CBashCooldown.TYPE,
+                BashAbility.S2CBashCooldown.CODEC,
+                (payload, context) -> BashAbility.handleCooldown(payload)
         );
     }
 

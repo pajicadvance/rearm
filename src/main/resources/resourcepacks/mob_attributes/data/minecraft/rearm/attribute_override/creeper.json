@@ -1,0 +1,6 @@
+{
+  "entities": "minecraft:creeper",
+  "attributes": {
+    "minecraft:max_health": 16.0
+  }
+}

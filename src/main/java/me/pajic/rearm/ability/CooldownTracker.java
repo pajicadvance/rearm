@@ -9,6 +9,7 @@ public class CooldownTracker {
 	public static void onClientTick(Minecraft client) {
 		if (client.level != null && client.player != null && !client.isPaused()) {
 			if (quickstepCooldown > 0) quickstepCooldown--;
+			BashAbility.tickClientCooldown();
 		}
 	}
 }

@@ -1,0 +1,12 @@
+{
+  "pack": {
+    "description": "",
+    "min_format": 34,
+    "max_format": 9999,
+    "supported_formats": [
+      34,
+      9999
+    ],
+    "pack_format": 34
+  }
+}

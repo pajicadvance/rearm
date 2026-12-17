@@ -128,6 +128,27 @@ loom {
     }
 }
 
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "${property("mod.id")}_gametest"
+        enableGameTests = true
+        enableClientGameTests = false
+    }
+}
+
+loom.runs.named("gameTest") {
+    property("fabric-api.gametest.report-file", layout.buildDirectory.file("gametest/report.xml").get().asFile.absolutePath)
+}
+
+tasks.named<ProcessResources>("processGametestResources") {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.named("check") {
+    setDependsOn(dependsOn.filterNot { it.toString() == "runGameTest" })
+}
+
 java {
     withSourcesJar()
     targetCompatibility = requiredJava

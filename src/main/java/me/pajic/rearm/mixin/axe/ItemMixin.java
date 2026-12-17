@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import me.pajic.rearm.ReArm;
 import me.pajic.rearm.ability.CripplingThrowAbility;
+import me.pajic.rearm.util.CompatFlags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -39,7 +40,7 @@ public abstract class ItemMixin {
             ItemStack itemStack,
             Operation<ItemUseAnimation> original
     ) {
-        if (ReArm.CONFIG.axe.cripplingThrow.get() && itemStack.is(ItemTags.AXES)) {
+        if (!CompatFlags.HOLD_MY_ITEMS_LOADED && CripplingThrowAbility.isThrowableAxe(itemStack)) {
             //~ if <26.1 'TRIDENT' -> 'SPEAR'
             return ItemUseAnimation.TRIDENT;
         }

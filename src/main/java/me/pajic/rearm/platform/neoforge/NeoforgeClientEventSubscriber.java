@@ -5,13 +5,19 @@ package me.pajic.rearm.platform.neoforge;
 /*import me.pajic.rearm.ReArm;
 import me.pajic.rearm.ability.CooldownTracker;
 import me.pajic.rearm.ability.CripplingThrowAbility;
+import me.pajic.rearm.assets.ModAssetPacks;
 import me.pajic.rearm.hud.ItemUseProgressBars;
 import me.pajic.rearm.keybind.ReArmKeybinds;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -27,6 +33,18 @@ public class NeoforgeClientEventSubscriber {
     @SubscribeEvent
     public static void onClientSetup(final FMLCommonSetupEvent event) {
         ReArm.onInitializeClient();
+    }
+
+    @SubscribeEvent
+    private static void initPacks(AddPackFindersEvent event) {
+        ModAssetPacks.getPacks().forEach(s -> event.addPackFinders(
+                ReArm.id("resourcepacks/" + s),
+                PackType.CLIENT_RESOURCES,
+                Component.translatable("rearm.pack." + s),
+                PackSource.BUILT_IN,
+                true,
+                Pack.Position.TOP
+        ));
     }
 
     @SubscribeEvent

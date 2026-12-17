@@ -25,7 +25,7 @@ public class FabricLoaderUtil implements MultiLoaderUtil {
 
     @Override
     public void sendToClient(ServerPlayer player, CustomPacketPayload payload) {
-        ServerPlayNetworking.send(player, payload);
+        if (ServerPlayNetworking.canSend(player, payload.type())) ServerPlayNetworking.send(player, payload);
     }
 
     @Override

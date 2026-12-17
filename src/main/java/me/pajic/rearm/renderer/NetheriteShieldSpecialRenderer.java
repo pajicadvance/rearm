@@ -5,6 +5,8 @@ package me.pajic.rearm.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.client.model.object.equipment.ShieldModel;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BannerRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -14,10 +16,14 @@ import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
+import net.minecraft.world.item.equipment.trim.ArmorTrim;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import org.jetbrains.annotations.NotNull;
+//? >=26.3
+import net.minecraft.client.resources.palette.PalettedTextureManager;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
@@ -37,7 +43,7 @@ public class NetheriteShieldSpecialRenderer extends ShieldSpecialRenderer {
     public void submit(
             @Nullable DataComponentMap components,
             PoseStack poseStack,
-            SubmitNodeCollector submitNodeCollector,
+            @NotNull SubmitNodeCollector submitNodeCollector,
             int lightCoords,
             int overlayCoords,
             boolean hasFoil,
@@ -88,11 +94,25 @@ public class NetheriteShieldSpecialRenderer extends ShieldSpecialRenderer {
 			);
 		}
         *///?}
-        /*if (CompatFlags.TRIMICA_LOADED) TrimicaCompat.submitTrim(
-                model.plate(), dataComponentMap, poseStack, nodeCollector, packedLight, packedOverlay, hasFoil, outlineColor
-        );*/
-
+        ArmorTrim trim = components != null ? components.get(DataComponents.TRIM) : null;
+        if (trim != null) submitTrim(trim, poseStack, submitNodeCollector.order(patterns.layers().size() + 3), lightCoords, overlayCoords);
         poseStack.popPose();
+    }
+
+    private void submitTrim(ArmorTrim trim, PoseStack poseStack, OrderedSubmitNodeCollector collector, int lightCoords, int overlayCoords) {
+        Identifier texture = ShieldTrims.texture(trim);
+        if (texture == null) return;
+        //? >=26.3 {
+        PalettedTextureManager.Handle handle = Minecraft.getInstance().getPalettedTextureManager().getOrPrepare(texture, ShieldTrims.palette(trim));
+        collector.submitModel(this.model, Unit.INSTANCE, poseStack, RenderTypes.armorTrim(handle.textureLocation(), false), lightCoords, overlayCoords, -1, handle, 0);
+        //?} else {
+        /*Identifier sprite = ShieldTrims.sprite(trim);
+        if (sprite == null) return;
+        collector.submitModel(
+                this.model, Unit.INSTANCE, poseStack, RenderTypes.armorCutoutNoCull(RendererConstants.NETHERITE_SHIELD_SHEET), lightCoords, overlayCoords, -1,
+                this.sprites.get(new SpriteId(RendererConstants.NETHERITE_SHIELD_SHEET, sprite)), 0, null
+        );
+        *///?}
     }
 
     public record Unbaked() implements SpecialModelRenderer.Unbaked<DataComponentMap> {

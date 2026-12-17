@@ -35,7 +35,7 @@ public class NeoforgeLoaderUtil implements MultiLoaderUtil {
 
     @Override
     public void sendToClient(ServerPlayer player, CustomPacketPayload payload) {
-        PacketDistributor.sendToPlayer(player, payload);
+        if (player.connection.hasChannel(payload)) PacketDistributor.sendToPlayer(player, payload);
     }
 
     @Override

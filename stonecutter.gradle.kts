@@ -48,6 +48,16 @@ stonecutter parameters {
             replace("ItemGroupEvents.modifyEntriesEvent", "CreativeModeTabEvents.modifyOutputEvent")
             replace("import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;", "import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;")
         }
+        string(current.parsed >= "26.1") {
+            replace("import net.minecraft.gametest.framework.GameTest;", "import net.fabricmc.fabric.api.gametest.v1.GameTest;")
+            replace("@GameTest(template = \"fabric-gametest-api-v1:empty\", timeoutTicks = ", "@GameTest(maxTicks = ")
+        }
+        regex(current.parsed >= "26.1") {
+            replace(
+                "@GameTest\\(template = \"fabric-gametest-api-v1:empty\"\\)", "@GameTest",
+                "@GameTest(?![\\w(])", "@GameTest(template = \"fabric-gametest-api-v1:empty\")"
+            )
+        }
         string(current.parsed > "26.1.2") {
             replace("InstantenousMobEffect", "InstantaneousMobEffect")
             replace("applyInstantenousEffect", "applyInstantaneousEffect")

@@ -1,0 +1,8 @@
+{
+  "entities": "minecraft:spider",
+  "attributes": {
+    "minecraft:max_health": 20.0,
+    "minecraft:step_height": 1.0,
+    "minecraft:safe_fall_distance": 6.0
+  }
+}

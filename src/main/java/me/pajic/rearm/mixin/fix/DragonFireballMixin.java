@@ -21,7 +21,7 @@ public class DragonFireballMixin {
 					target = "(Lnet/minecraft/core/Holder;II)Lnet/minecraft/world/effect/MobEffectInstance;"
 			)
 	)
-	private MobEffectInstance fixDragonBreath(Holder<MobEffect> effect, int duration, int amplifier, Operation<MobEffectInstance> original) {
-		return original.call(ReArm.CONFIG.bugFixes.dragonBreathDamageTypeFix.get() ? ReArmEffects.DRAGON_BREATH : effect, duration, amplifier);
+	private MobEffectInstance fixDragonBreath(Holder<MobEffect> holder, int i, int j, Operation<MobEffectInstance> original) {
+		return original.call(ReArm.CONFIG.bugFixes.dragonBreathDamageTypeFix.get() ? ReArmEffects.DRAGON_BREATH : holder, i, j);
 	}
 }

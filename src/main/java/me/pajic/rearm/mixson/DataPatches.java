@@ -253,7 +253,7 @@ public class DataPatches {
 				"Add multishot arrow to damage type tags",
 				index -> index.id().getPath().startsWith("tags/damage_type/"),
 				context -> {
-					JsonArray values = context.getFile().getAsJsonObject().getAsJsonArray("values");
+					if (!(context.getFile() instanceof JsonObject tag) || !(tag.get("values") instanceof JsonArray values)) return;
 					JsonPrimitive arrow = new JsonPrimitive("minecraft:arrow");
 					if (values.contains(arrow)) {
 						values.add("rearm:multishot_arrow");

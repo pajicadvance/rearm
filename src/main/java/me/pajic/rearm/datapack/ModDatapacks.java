@@ -15,6 +15,7 @@ public class ModDatapacks {
         if (ReArm.CONFIG.shield.enableBash.get()) PACKS.add("bash");
         if (ReArm.CONFIG.axe.cripplingThrow.get()) PACKS.add("crippling_throw");
         if (ReArm.CONFIG.protection.magicProtection.get()) PACKS.add("magic_protection");
+        if (ReArm.CONFIG.mobs.mobAttributeChanges.get()) PACKS.add("mob_attributes");
     }
 
     public static Stream<String> getPacks() {

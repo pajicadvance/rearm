@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "rearm_gametest",
+  "version": "1.0.0",
+  "name": "ReArm Game Tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "me.pajic.rearm.gametest.ContentTests",
+      "me.pajic.rearm.gametest.ArmorTests",
+      "me.pajic.rearm.gametest.EnchantmentTests",
+      "me.pajic.rearm.gametest.BowTests",
+      "me.pajic.rearm.gametest.CrossbowTests",
+      "me.pajic.rearm.gametest.MeleeTests",
+      "me.pajic.rearm.gametest.AxeTests",
+      "me.pajic.rearm.gametest.TridentTests",
+      "me.pajic.rearm.gametest.ShieldTests",
+      "me.pajic.rearm.gametest.MobTests",
+      "me.pajic.rearm.gametest.MiscTests"
+    ]
+  },
+  "mixins": [
+    "rearm_gametest.mixins.json"
+  ],
+  "depends": {
+    "rearm": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}

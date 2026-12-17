@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:creeper",
+    "minecraft:witch",
+    "minecraft:zombified_piglin",
+    "minecraft:mooshroom",
+    { "id": "minecraft:copper_golem", "required": false }
+  ]
+}

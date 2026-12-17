@@ -1,0 +1,6 @@
+{
+  "entities": "minecraft:vex",
+  "attributes": {
+    "minecraft:max_health": 1.0
+  }
+}
